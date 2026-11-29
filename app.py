@@ -3,8 +3,17 @@ import pandas as pd
 import os
 import base64
 
-# 1. إعدادات الصفحة
-st.set_page_config(page_title="منصة نتائج التلاميذ", page_icon="🎓", layout="centered")
+# ===== بيانات المدرسة (عدّلها هنا كل سنة) =====
+SCHOOL_NAME = "كنكوصة 4"
+SCHOOL_CLASS = "الرابع ابتدائي"
+SCHOOL_YEAR = "2026/2027"
+
+# 1. إعدادات الصفحة (شعار التطبيق = شعار «مدرستي»)
+st.set_page_config(
+    page_title="منصة نتائج التلاميذ",
+    page_icon="icon-192.png" if os.path.exists("icon-192.png") else "🎓",
+    layout="centered",
+)
 
 # دالة لتحويل الصورة المحلية إلى Base64
 def get_image_base64(path):
@@ -15,7 +24,7 @@ def get_image_base64(path):
             return f"data:{mime};base64," + base64.b64encode(image_file.read()).decode()
     return ""
 
-LOGO_FILE = "logo.png"
+LOGO_FILE = "madrassety-logo.png"
 logo_base64 = get_image_base64(LOGO_FILE)
 
 # الشعار الرسمي مضمّن مباشرة في الكود (يُستخدم دائماً كاحتياطي)
@@ -40,75 +49,19 @@ st.markdown(f"""
         background: transparent !important;
     }}
 
-    /* ===== رأسية الموقع - تصميم بوزارة التربية ===== */
-    .site-header {{
-        background: linear-gradient(135deg, #0a7a7a 0%, #0d9488 30%, #0891b2 70%, #0a7a7a 100%);
-        border-radius: 16px;
-        padding: 30px 20px 20px;
-        margin-bottom: 28px;
-        box-shadow: 0 8px 32px rgba(0,0,0,0.35);
-        text-align: center;
-        position: relative;
-        overflow: hidden;
-    }}
-    .site-header::before {{
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ccircle cx='30' cy='30' r='25' fill='none' stroke='rgba(255,255,255,0.04)' stroke-width='1'/%3E%3C/svg%3E") repeat;
-        pointer-events: none;
-    }}
-    .site-header .header-logo {{
-        display: block;
-        width: 150px;
-        height: 150px;
-        object-fit: contain;
-        margin: 0 auto 16px;
-        filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
-        border-radius: 50%;
-    }}
-    .site-header .header-ministry {{
-        font-family: 'Cairo', sans-serif;
-        font-size: 26px;
-        font-weight: 700;
-        color: white;
-        text-shadow: 0 2px 8px rgba(0,0,0,0.3);
-        margin-bottom: 6px;
-        letter-spacing: 0.5px;
-    }}
-    .site-header .header-ministry-fr {{
-        font-size: 13px;
-        color: rgba(255,255,255,0.8);
-        font-weight: 400;
-        margin-bottom: 18px;
-        font-style: italic;
-    }}
-    .site-header .header-divider {{
-        width: 180px;
-        height: 2px;
-        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
-        margin: 0 auto 16px;
-        border-radius: 2px;
-    }}
-    .site-header .header-info-row {{
-        display: flex;
-        justify-content: center;
-        gap: 20px;
-        flex-wrap: wrap;
-        font-size: 12.5px;
-        color: rgba(255,255,255,0.9);
-    }}
-    .site-header .header-info-item {{
-        background: rgba(255,255,255,0.12);
-        border: 1px solid rgba(255,255,255,0.2);
-        border-radius: 20px;
-        padding: 4px 14px;
-        font-weight: 500;
-    }}
-    .site-header .header-info-item span {{
-        color: #fde68a;
-        font-weight: 700;
-    }}
+    /* ===== رأسية الموقع - نفس رأسية منصة «مدرستي» ===== */
+    .gov-flag {{ height: 6px; background: linear-gradient(90deg,#c8102e 0 33.3%,#e0b100 33.3% 66.6%,#006233 66.6% 100%); border-radius: 8px 8px 0 0; }}
+    .gov-header {{ display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; padding: 10px 14px; border-bottom: 3px solid #e0b100; border-radius: 0 0 8px 8px; flex-wrap: wrap; direction: rtl; text-align: right; font-family: 'Cairo', 'Segoe UI', sans-serif; margin-bottom: 14px; }}
+    .gov-id {{ display: flex; align-items: center; gap: 10px; }}
+    .gov-logo {{ width: 76px; height: 76px; flex: none; }}
+    .gov-lines {{ line-height: 1.65; }}
+    .gov-lines .g1 {{ font-weight: 800; font-size: 15px; color: #0b4a32; }}
+    .gov-lines .g2 {{ font-size: 11px; font-weight: 700; color: #8a6d00; }}
+    .gov-lines .g3 {{ font-size: 11.5px; font-weight: 600; color: #374151; }}
+    .gov-site {{ text-align: right; border-right: 3px solid #006233; padding-right: 10px; }}
+    .gov-site .gs1 {{ font-weight: 800; font-size: 14px; color: #0b4a32; }}
+    .gov-site .gs2 {{ font-size: 11px; color: #6b7280; }}
+    .gov-site .gs3 {{ font-size: 11.5px; font-weight: 700; color: #006233; margin-top: 2px; }}
 
     /* ===== عنوان البوابة الرئيسي ===== */
     .portal-title-container {{
@@ -261,24 +214,28 @@ st.markdown(f"""
     .block-container {{ padding-top: 1.5rem !important; padding-bottom: 2rem !important; max-width: 750px !important; background: transparent !important; }}
     </style>
 
-    <!-- رأسية الموقع - تصميم وزارة التربية -->
-    <div class="site-header">
-        <img class="header-logo" src="{DISPLAY_LOGO}" alt="شعار الجمهورية الإسلامية الموريتانية">
-        <div class="header-ministry">وزارة التربية وإصلاح النظام التعليمي</div>
-        <div class="header-ministry-fr">Ministère de l'Education et de La Réforme du Système d'Enseignement</div>
-        <div class="header-divider"></div>
-        <div class="header-info-row">
-            <div class="header-info-item">الإدارة الجهوية: <span>لعصابه</span></div>
-            <div class="header-info-item">المقاطعة: <span>كنكوصة</span></div>
-            <div class="header-info-item">المدرسة: <span>كنكوصة 4</span></div>
-            <div class="header-info-item">القسم: <span>الثالث ابتدائي</span></div>
-            <div class="header-info-item">العام الدراسي: <span>2025/2026</span></div>
+    <!-- رأسية الموقع - نفس رأسية منصة «مدرستي» -->
+    <div class="gov-flag"></div>
+    <div class="gov-header">
+        <div class="gov-id">
+            <img class="gov-logo" src="{DISPLAY_LOGO}" alt="شعار الجمهورية الإسلامية الموريتانية">
+            <div class="gov-lines">
+                <div class="g1">الجمهورية الإسلامية الموريتانية</div>
+                <div class="g2">شرف – إخاء – عدل</div>
+                <div class="g3">وزارة التربية وإصلاح النظام التعليمي</div>
+                <div class="g3">الإدارة الجهوية بولاية لعصابة</div>
+                <div class="g3">مفتشية التعليم بمقاطعة كنكوصة</div>
+            </div>
+        </div>
+        <div class="gov-site">
+            <div class="gs1">{SCHOOL_NAME}</div>
+            <div class="gs2">البوابة الرقمية للنتائج المدرسية</div>
+            <div class="gs3">القسم: {SCHOOL_CLASS} • العام الدراسي: {SCHOOL_YEAR}</div>
         </div>
     </div>
 
     <!-- عنوان البوابة -->
     <div class="portal-title-container">
-        <span class="portal-title-icon">🎓</span>
         <div class="portal-title-text">بوابة نتائج التلاميذ</div>
         <div class="portal-title-sub">استعلم عن نتيجتك باستخدام الاسم أو الرقم المدرسي</div>
         <div class="portal-divider"></div>
