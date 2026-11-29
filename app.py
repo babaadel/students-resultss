@@ -777,8 +777,19 @@ def format_value(val):
 # ===== الجزء الرئيسي =====
 EXCEL_FILE = 'results.xlsx'
 
-if not os.path.exists(EXCEL_FILE):
-    st.error("⚠️ ملف النتائج (results.xlsx) غير موجود. يرجى رفعه في GitHub.")
+# الطريقة الأسهل: ملف results.json المصدَّر من منصة «مدرستي» (كشف كل تلميذ بتصميم مدرستي).
+# إن لم يوجد يعمل الموقع بملف الإكسل كما كان.
+import madrassety_portal as mp
+try:
+    MADRASSETY_DATA = mp.load_results()
+except ValueError as e:
+    MADRASSETY_DATA = None
+    st.error(f"⚠️ {e}")
+
+if MADRASSETY_DATA is not None:
+    mp.render(st, MADRASSETY_DATA)
+elif not os.path.exists(EXCEL_FILE):
+    st.error("⚠️ ملف النتائج (results.json أو results.xlsx) غير موجود. يرجى رفعه في GitHub.")
 else:
     try:
         df = pd.read_excel(EXCEL_FILE)
