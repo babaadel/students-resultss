@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة استعراض نتائج التلاميذ الرقمية</title>
+    <script src="https://cloudflare.com"></script>
+    <style>
+        :root { --primary: #0f766e; --bg: #f1f5f9; --text: #1e293b; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; width: 100%; max-width: 650px; padding: 25px; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); text-align: center; }
+        h1 { color: var(--primary); font-size: 24px; margin-bottom: 8px; }
+        p.desc { color: #64748b; font-size: 14px; margin-bottom: 20px; }
+        .search-box { display: flex; gap: 10px; margin-bottom: 20px; }
+        input { flex: 1; padding: 12px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 16px; outline: none; }
+        input:focus { border-color: var(--primary); }
+        button { padding: 12px 24px; background: var(--primary); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        button:hover { background: #115e59; }
+        #reportCard { display: none; text-align: right; margin-top: 20px; border-top: 2px solid #e2e8f0; padding-top: 20px; }
+        .student-info { background: #f0fdfa; padding: 15px; border-radius: 10px; border-right: 5px solid var(--primary); margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        th, td { padding: 10px 12px; border: 1px solid #e2e8f0; text-align: center; }
+        th { background: #f8fafc; color: var(--primary); }
+        .summary-row { background: #f0fdfa; font-weight: bold; }
+        .print-btn { background: #2563eb; width: 100%; margin-top: 10px; }
+        @media print { .search-box, .print-btn, p.desc { display: none; } .container { box-shadow: none; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎓 منصة استعراض نتائج التلاميذ</h1>
+    <p class="desc">أدخل رقم التلميذ أو اسمه الكامل لعرض كشف الدرجات وطباعته</p>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="اكتب الرقم المدرسي أو الاسم...">
+        <button onclick="findStudent()">بحث</button>
+    </div>
+
+    <div id="reportCard">
+        <div class="student-info">
+            <h3 id="stName" style="margin:0 0 5px 0; color:#0f766e;"></h3>
+            <span id="stNumber" style="color:#475569; font-size:14px;"></span>
+        </div>
+
+        <table>
+            <thead>
+                <tr><th>المادة / البيان</th><th>الدرجة</th></tr>
+            </thead>
+            <tbody id="gradesTable"></tbody>
+        </table>
+
+        <button class="print-btn" onclick="window.print()">🖨️ طباعة كشف النتيجة</button>
+    </div>
+</div>
+
+<script>
+    async function loadResultsData() {
+        // 1. محاولة قراءة ملف results.json (المصدّر من مدرستي)
+        try {
+            const resJson = await fetch('results.json?v=' + Date.now());
+            if (resJson.ok) return await resJson.json();
+        } catch (e) {}
+
+        // 2. في حال عدم وجوده، قراءة ملف results.xlsx تلقائياً
+        try {
+            const resXlsx = await fetch('results.xlsx?v=' + Date.now());
+            if (resXlsx.ok) {
+                const buffer = await resXlsx.arrayBuffer();
+                const workbook = XLSX.read(new Uint8Array(buffer), { type: 'array' });
+                return XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+            }
+        } catch (e) {}
+
+        return null;
+    }
+
+    async function findStudent() {
+        const query = document.getElementById('searchInput').value.trim();
+        const card = document.getElementById('reportCard');
+        if (!query) return alert("يرجى إدخال رقم التلميذ أو اسمه");
+
+        const students = await loadResultsData();
+        if (!students) return alert("⚠️ لم يتم العثور على ملف results.json أو results.xlsx في المستودع.");
+
+        const student = students.find(s => 
+            String(s["الرقم"] || "").trim() === query || 
+            String(s["الاسم"] || "").includes(query)
+        );
+
+        if (!student) {
+            card.style.display = "none";
+            return alert("❌ لم يتم العثور على نتيجة مطابقة، تأكد من الرقم أو الاسم.");
+        }
+
+        document.getElementById('stName').innerText = "التلميذ: " + (student["الاسم"] || "-");
+        document.getElementById('stNumber').innerText = "الرقم المدرسي: " + (student["الرقم"] || "-");
+
+        const tbody = document.getElementById('gradesTable');
+        tbody.innerHTML = "";
+
+        const highlightKeys = ["المجموع", "المعدل", "الرتبة"];
+        for (let key in student) {
+            if (key === "الرقم" || key === "الاسم") continue;
+            const isSummary = highlightKeys.includes(key.trim());
+            tbody.innerHTML += `
+                <tr class="${isSummary ? 'summary-row' : ''}">
+                    <td>${key}</td>
+                    <td>${student[key]}</td>
+                </tr>`;
+        }
+        card.style.display = "block";
+    }
+</script>
+
+</body>
+</html>
