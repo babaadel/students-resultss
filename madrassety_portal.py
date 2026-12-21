@@ -80,6 +80,20 @@ def card_html(data, student, exam, toolbar=True):
         f"{data.get('css', '')}"
         "@media print{body{background:#fff;padding:0}.tb{display:none}}"
         "@page{size:A4 portrait;margin:0}@media print{body{padding:8mm 10mm!important;box-sizing:border-box}}"
+        # عند الطباعة يملأ كشف التلميذ الورقة كلها (في «مدرستي» يبقى بنصف ورقة لطباعة كشفين في الورقة)
+        "@media print{"
+        ".bul.bz{display:flex!important;flex-direction:column;min-height:271mm;box-sizing:border-box;page-break-after:auto!important;break-after:auto!important}"
+        ".bul.bz .bz-main{flex:1}"
+        ".bul.bz .bul-side,.bul.bz:not(.bulc) .bul-side{font-size:15px!important;line-height:1.5!important}"
+        ".bul.bz .bul-logo,.bul.bz:not(.bulc) .bul-logo{width:86px!important;height:86px!important}"
+        ".bz-bar b{font-size:28px!important}.bz-bar span{font-size:17px!important}"
+        ".bz-who b{font-size:20px!important}.bz-who small{font-size:13px!important}"
+        ".bul.bz table.bz-t th,.bul.bz table.bz-t td,.bul.bz:not(.bulc) table.bz-t th,.bul.bz:not(.bulc) table.bz-t td{font-size:18px!important}"
+        ".bz-c span,.bz-c em{font-size:14px!important}.bz-c b{font-size:30px!important}.bz-top>.bz-c.rk b{font-size:42px!important}"
+        ".bz-c.gen span{font-size:16px!important}.bz-c.gen b{font-size:24px!important}.bz-c.rsl b{font-size:24px!important}"
+        ".bul.bz table.bz-t .v,.bul.bz table.bz-t .v b,.bul.bz table.bz-t .v i{font-size:24px!important}"
+        ".bul.bz .bul-sign,.bul.bz:not(.bulc) .bul-sign{font-size:16px!important}"
+        "}"
         f"</style></head><body>{bar}{card}</body></html>"
     )
 
